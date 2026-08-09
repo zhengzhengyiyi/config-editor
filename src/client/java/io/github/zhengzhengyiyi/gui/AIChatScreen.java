@@ -352,7 +352,7 @@ public class AIChatScreen extends Screen {
     }
 
     private void openSettings() {
-        Minecraft.getInstance().setScreen(new EditorScreen());
+        Minecraft.getInstance().setScreenAndShow(new EditorScreen());
     }
 
     private void loadPathAndSend() {

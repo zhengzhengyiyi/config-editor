@@ -113,10 +113,10 @@ public class ConfigEditorClient implements ClientModInitializer {
 		
 		ClientTickEvents.END_CLIENT_TICK.register((client) -> {
 			if (key.consumeClick()) {
-				client.setScreen(new EditorScreen());
+				client.setScreenAndShow(new EditorScreen());
 			}
 			if (chatkey.consumeClick()) {
-				client.setScreen(new AIChatScreen());
+				client.setScreenAndShow(new AIChatScreen());
 			}
 			if (nbtDisplayKey.consumeClick()) {
 				new NbtSaver().saveAndOpenEditor();

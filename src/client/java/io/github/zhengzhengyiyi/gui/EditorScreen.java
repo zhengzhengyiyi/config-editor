@@ -96,7 +96,7 @@ public class EditorScreen extends Screen {
         
         managePluginsButton = Button.builder(
                 Component.translatable("configeditor.button.plugins"),
-                button -> client.setScreen(new PluginManagerScreen(this)))
+                button -> client.setScreenAndShow(new PluginManagerScreen(this)))
                 .bounds(this.width - 40, this.height - 23, 38, 18)
                 .build();
         
@@ -503,7 +503,7 @@ public class EditorScreen extends Screen {
                     if (retryCount > maxRetries) {
                         LOGGER.error("Failed to save file after {} attempts: {}", maxRetries, file.getFileName(), e);
                         client.execute(() -> {
-                            if (this.minecraft.screen != null && this.minecraft.screen.equals(this)) {
+                            if (this.minecraft.gui.screen() != null && this.minecraft.gui.screen().equals(this)) {
                                 showErrorPopup(Component.translatable("configeditor.error.savefailed"));
                             }
                         });
@@ -512,7 +512,7 @@ public class EditorScreen extends Screen {
             }
 
             client.execute(() -> {
-                if (this.minecraft.screen != null && this.minecraft.screen.equals(this)) {
+                if (this.minecraft.gui.screen() != null && this.minecraft.gui.screen().equals(this)) {
                     showErrorPopup(Component.translatable("configeditor.error.fileretryfailed"));
                 }
             });
@@ -533,10 +533,10 @@ public class EditorScreen extends Screen {
 
     @SuppressWarnings("null")
     private void showErrorPopup(Component message) {
-    	client.setScreen(new ConfirmScreen(
+    	client.setScreenAndShow(new ConfirmScreen(
             result -> {
                 this.onClose();
-                this.minecraft.setScreen(null);
+                this.minecraft.setScreenAndShow(null);
             },
             Component.translatable("configeditor.confirm.title"),
             message
@@ -544,11 +544,11 @@ public class EditorScreen extends Screen {
     }
     
     private void openVisualEditor() {
-		this.minecraft.setScreen(new JsonVisualEditorScreen(this.editor.getText(), this.editor.getFileName()));
+		this.minecraft.setScreenAndShow(new JsonVisualEditorScreen(this.editor.getText(), this.editor.getFileName()));
 	}
 
 	private void openAiChat() {
-		Minecraft.getInstance().setScreen(new AIChatScreen());
+		Minecraft.getInstance().setScreenAndShow(new AIChatScreen());
 	}
 
 	public void validateCurrentJson() {
@@ -563,10 +563,10 @@ public class EditorScreen extends Screen {
 
     @SuppressWarnings("null")
     public void showMessagePopup(Component message) {
-        client.setScreen(new ConfirmScreen(
+        client.setScreenAndShow(new ConfirmScreen(
             result -> {
                 this.onClose();
-                this.minecraft.setScreen(null);
+                this.minecraft.setScreenAndShow(null);
             },
             Component.translatable("configeditor.confirm.title"),
             message
@@ -625,16 +625,16 @@ public class EditorScreen extends Screen {
             ConfirmScreen confirmScreen = new ConfirmScreen(
                 result -> {
                     if (result) {
-                        saveFileAsync(() -> {this.onClose(); this.minecraft.setScreen(null);});
+                        saveFileAsync(() -> {this.onClose(); this.minecraft.setScreenAndShow(null);});
                     } else {
                         this.onClose();
-                        this.minecraft.setScreen(null);
+                        this.minecraft.setScreenAndShow(null);
                     }
                 },
                 Component.translatable("configeditor.confirm.title"),
                 Component.translatable("configeditor.confirm.unsavedclose")
             );
-            this.minecraft.setScreen(confirmScreen);
+            this.minecraft.setScreenAndShow(confirmScreen);
             return false;
         }
         return true;
@@ -684,7 +684,7 @@ public class EditorScreen extends Screen {
     @Override
     public boolean keyPressed(@NonNull KeyEvent input) {
         if (input.key() == GLFW.GLFW_KEY_Q && input.hasControlDown() && input.hasAltDown()) {
-            this.minecraft.setScreen(null);
+            this.minecraft.setScreenAndShow(null);
             LOGGER.info("Config editor force closed by user shortcut");
             return true;
         }

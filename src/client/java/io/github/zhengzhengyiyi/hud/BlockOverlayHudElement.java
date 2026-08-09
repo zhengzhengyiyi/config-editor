@@ -35,7 +35,7 @@ public class BlockOverlayHudElement implements HudElement {
         Minecraft mc = Minecraft.getInstance();
 
         // Only render in-game with no screen open
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
         if (mc.level == null || mc.player == null) return;
         if (!ConfigEditorClient.configManager.getConfig().showBlockOverlay) return;
 

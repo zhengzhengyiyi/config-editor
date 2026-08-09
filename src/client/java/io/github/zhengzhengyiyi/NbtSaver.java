@@ -62,6 +62,6 @@ public class NbtSaver {
     }
 
     private void openEditor(CompoundTag tag) {
-        client.execute(() -> client.setScreen(new NbtEditorScreen(tag)));
+        client.execute(() -> client.setScreenAndShow(new NbtEditorScreen(tag)));
     }
 }

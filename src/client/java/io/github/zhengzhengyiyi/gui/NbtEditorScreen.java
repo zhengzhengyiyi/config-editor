@@ -57,7 +57,7 @@ public class NbtEditorScreen extends Screen {
                 .bounds(centerX - 110, centerY + 100, 100, 20)
                 .build();
 
-        Button closeButton = Button.builder(Component.literal("Close"), button -> minecraft.setScreen(null))
+        Button closeButton = Button.builder(Component.literal("Close"), button -> minecraft.setScreenAndShow(null))
                 .bounds(centerX + 10, centerY + 100, 100, 20)
                 .build();
 
@@ -97,7 +97,7 @@ public class NbtEditorScreen extends Screen {
             }
         }
 
-        minecraft.setScreen(null);
+        minecraft.setScreenAndShow(null);
     }
 
     @SuppressWarnings("null")

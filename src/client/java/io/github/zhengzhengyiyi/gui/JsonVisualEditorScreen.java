@@ -517,14 +517,14 @@ public class JsonVisualEditorScreen extends Screen {
                 
                 Minecraft.getInstance().execute(() -> {
                     if (minecraft != null) {
-                        minecraft.setScreen(null);
+                        minecraft.setScreenAndShow(null);
                     }
                 });
                 
             } catch (Exception e) {
                 Minecraft.getInstance().execute(() -> {
                     if (minecraft != null) {
-                        minecraft.setScreen(null);
+                        minecraft.setScreenAndShow(null);
                     }
                 });
             }
@@ -618,14 +618,14 @@ public class JsonVisualEditorScreen extends Screen {
     
     private void returnToRawEditor() {
         if (minecraft != null) {
-            minecraft.setScreen(new EditorScreen());
+            minecraft.setScreenAndShow(new EditorScreen());
         }
     }
     
     @Override
     public void onClose() {
         if (minecraft != null) {
-            minecraft.setScreen(new EditorScreen());
+            minecraft.setScreenAndShow(new EditorScreen());
         }
         super.onClose();
     }

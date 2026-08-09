@@ -51,7 +51,7 @@ public class EntityOverlayHudElement implements HudElement {
     public void extractRenderState(@SuppressWarnings("null") GuiGraphicsExtractor context, @SuppressWarnings("null") DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
 
-        if (mc.screen != null) return;
+        if (mc.gui.screen() != null) return;
         if (mc.level == null || mc.player == null) return;
         if (!ConfigEditorClient.configManager.getConfig().showEntityOverlay) return;
 
