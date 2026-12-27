@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +53,13 @@ public class MultilineEditor extends AbstractEditor {
         this.textRenderer = Minecraft.getInstance().font;
         this.setFocused(false);
         // editable is refreshed from config in extractWidgetRenderState every ~20 ticks
+    }
+    
+    @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        // Notify TextInputManager for SDL3 text input compatibility
+        Minecraft.getInstance().onTextInputFocusChange(this, focused);
     }
     
     @SuppressWarnings("null")
@@ -408,17 +415,16 @@ public class MultilineEditor extends AbstractEditor {
         if (!ConfigEditorClient.configManager.getConfig().doSuggestions) showSuggestions = false;
         
         for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-            InteractionResult result = entrypoint.onType(input.key(), input.scancode(), input.modifiers());
+            InteractionResult result = entrypoint.onType(input.key(), input.key(), input.modifiers());
             if (result == InteractionResult.FAIL) {
                 return true;
             }
         }
         
         int keyCode = input.key();
-        int scanCode = input.scancode();
         int modifiers = input.modifiers();
         
-        if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+        if (keyCode == 42) {
             if (this.cursorPosition > 0) {
                 this.text = this.text.substring(0, this.cursorPosition - 1) + this.text.substring(this.cursorPosition);
                 this.cursorPosition--;
@@ -427,12 +433,12 @@ public class MultilineEditor extends AbstractEditor {
                 updateSuggestions();
             }
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }
 
-        if (keyCode == GLFW.GLFW_KEY_DELETE) {
+        if (keyCode == 76) {
             if (this.cursorPosition < this.text.length()) {
                 this.text = this.text.substring(0, this.cursorPosition) + this.text.substring(this.cursorPosition + 1);
                 this.onTextChanged();
@@ -440,7 +446,7 @@ public class MultilineEditor extends AbstractEditor {
                 updateSuggestions();
             }
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }
@@ -448,23 +454,23 @@ public class MultilineEditor extends AbstractEditor {
 //        boolean controlDown = Screen.hasControlDown();
 //        boolean shiftDown = Screen.hasShiftDown();
 
-        if (showSuggestions && keyCode != GLFW.GLFW_KEY_COMMA && keyCode != GLFW.GLFW_KEY_DELETE) {
-            if (keyCode == GLFW.GLFW_KEY_UP) {
+        if (showSuggestions && keyCode != 54 && keyCode != 76) {
+            if (keyCode == 82) {
                 selectedSuggestion = Math.max(0, selectedSuggestion - 1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_DOWN) {
+            if (keyCode == 81) {
                 selectedSuggestion = Math.min(currentSuggestions.size() - 1, selectedSuggestion + 1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_TAB) {
+            if (keyCode == 40 || keyCode == 43) {
                 if (selectedSuggestion >= 0 && selectedSuggestion < currentSuggestions.size()) {
                     insertSuggestion(currentSuggestions.get(selectedSuggestion));
                     hideSuggestions();
                     return true;
                 }
             }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (keyCode == 41) {
                 hideSuggestions();
                 return true;
             }
@@ -472,7 +478,7 @@ public class MultilineEditor extends AbstractEditor {
 
         // --- Clipboard shortcuts ---
         if (input.hasControlDown()) {
-            if (keyCode == GLFW.GLFW_KEY_A) {
+            if (keyCode == 4) {
                 // Select all: move cursor to end (full text is "selected" conceptually)
                 // Since we don't have visual selection yet, copy the whole text
                 Minecraft.getInstance().keyboardHandler.setClipboard(this.text);
@@ -480,12 +486,12 @@ public class MultilineEditor extends AbstractEditor {
                 updateCursorX();
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_C) {
+            if (keyCode == 6) {
                 // Copy entire text to clipboard
                 Minecraft.getInstance().keyboardHandler.setClipboard(this.text);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_V) {
+            if (keyCode == 25) {
                 // Paste from clipboard at cursor position
                 String clipboard = Minecraft.getInstance().keyboardHandler.getClipboard();
                 if (clipboard != null && !clipboard.isEmpty()) {
@@ -501,40 +507,40 @@ public class MultilineEditor extends AbstractEditor {
             }
         }
         
-        if (keyCode == GLFW.GLFW_KEY_LEFT) {
+        if (keyCode == 80) {
             this.cursorPosition = Mth.clamp(this.cursorPosition - 1, 0, this.text.length());
             updateCursorX();
             hideSuggestions();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+        if (keyCode == 79) {
             this.cursorPosition = Mth.clamp(this.cursorPosition + 1, 0, this.text.length());
             updateCursorX();
             hideSuggestions();
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_HOME) {
+        if (keyCode == 74) {
             this.cursorPosition = getLineStart(this.cursorPosition);
             updateCursorX();
             hideSuggestions();
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_END) {
+        if (keyCode == 77) {
             this.cursorPosition = getLineEnd(this.cursorPosition);
             updateCursorX();
             hideSuggestions();
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_UP) {
+        if (keyCode == 82) {
             if (!showSuggestions) {
                 int lineStart = getLineStart(this.cursorPosition);
                 int currentX = this.cursorPosition - lineStart;
@@ -548,12 +554,12 @@ public class MultilineEditor extends AbstractEditor {
                 }
                 updateCursorX();
                 for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                    entrypoint.onType(keyCode, scanCode, modifiers);
+                    entrypoint.onType(keyCode, keyCode, modifiers);
                 }
             }
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_DOWN) {
+        if (keyCode == 81) {
             if (!showSuggestions) {
                 int lineEnd = getLineEnd(this.cursorPosition);
                 int currentX = this.cursorPosition - getLineStart(this.cursorPosition);
@@ -567,20 +573,20 @@ public class MultilineEditor extends AbstractEditor {
                 }
                 updateCursorX();
                 for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                    entrypoint.onType(keyCode, scanCode, modifiers);
+                    entrypoint.onType(keyCode, keyCode, modifiers);
                 }
             }
             return true;
         }
         
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        if (keyCode == 40 || keyCode == 88) {
             this.text = this.text.substring(0, this.cursorPosition) + "\n" + this.text.substring(this.cursorPosition);
             this.cursorPosition++;
             this.onTextChanged();
             updateCursorX();
             hideSuggestions();
             for (io.github.zhengzhengyiyi.api.ApiEntrypoint entrypoint : ConfigEditorClient.ENTRYPOINTS) {
-                entrypoint.onType(keyCode, scanCode, modifiers);
+                entrypoint.onType(keyCode, keyCode, modifiers);
             }
             return true;
         }

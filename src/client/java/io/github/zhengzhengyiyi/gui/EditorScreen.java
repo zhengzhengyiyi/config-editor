@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 import java.io.IOException;
 
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -525,7 +525,7 @@ public class EditorScreen extends Screen {
         try {
             Path configDir = FabricLoader.getInstance().getConfigDir();
             LOGGER.info("Config folder location: {}", configDir);
-            Util.getPlatform().openUri(configDir.toUri());
+            java.awt.Desktop.getDesktop().open(configDir.toFile());
         } catch (Exception e) {
             LOGGER.error("Failed to get config folder", e);
         }
@@ -683,7 +683,7 @@ public class EditorScreen extends Screen {
     
     @Override
     public boolean keyPressed(@NonNull KeyEvent input) {
-        if (input.key() == GLFW.GLFW_KEY_Q && input.hasControlDown() && input.hasAltDown()) {
+        if (input.key() == 20 && input.hasControlDown() && input.hasAltDown()) {
             this.minecraft.setScreenAndShow(null);
             LOGGER.info("Config editor force closed by user shortcut");
             return true;
@@ -693,7 +693,7 @@ public class EditorScreen extends Screen {
         // before any screen-level handling so they always work
         if (input.hasControlDown()) {
             int k = input.key();
-            if (k == GLFW.GLFW_KEY_A || k == GLFW.GLFW_KEY_C || k == GLFW.GLFW_KEY_V) {
+            if (k == 4 || k == 6 || k == 25) {
                 // Let the focused child handle it first
                 var focused = getFocused();
                 if (focused != null && focused.keyPressed(input)) {
@@ -705,21 +705,21 @@ public class EditorScreen extends Screen {
         if (editor == null) return super.keyPressed(input);
         
         if (searchVisible) {
-            if (input.key() == GLFW.GLFW_KEY_ENTER) {
+            if (input.key() == 40) {
                 startSearch(searchField.getValue());
                 return true;
             }
-            if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+            if (input.key() == 41) {
                 toggleSearch();
                 return true;
             }
-            if (input.key() == GLFW.GLFW_KEY_F3) {
+            if (input.key() == 60) {
                 findNext();
                 return true;
             }
         }
         
-        if (input.key() == GLFW.GLFW_KEY_F && input.hasControlDown()) {
+        if (input.key() == 23 && input.hasControlDown()) {
             toggleSearch();
             return true;
         }

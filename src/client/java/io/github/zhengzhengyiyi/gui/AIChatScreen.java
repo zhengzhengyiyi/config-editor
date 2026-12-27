@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.io.File;
@@ -307,7 +307,7 @@ public class AIChatScreen extends Screen {
 
         // Always pass Ctrl+A/C/V to the focused widget so clipboard works in text fields
         if (input.hasControlDown()) {
-            if (keyCode == GLFW.GLFW_KEY_A || keyCode == GLFW.GLFW_KEY_C || keyCode == GLFW.GLFW_KEY_V) {
+            if (keyCode == 4 || keyCode == 6 || keyCode == 25) {
                 var focused = getFocused();
                 if (focused != null && focused.keyPressed(input)) {
                     return true;

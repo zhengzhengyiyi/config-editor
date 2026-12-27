@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * A hub screen for configuring the entity overlay HUD element.
@@ -192,7 +192,7 @@ public class EntityOverlayHubScreen extends Screen {
         // Always pass Ctrl+A/C/V to the focused widget
         if (input.hasControlDown()) {
             int k = input.key();
-            if (k == GLFW.GLFW_KEY_A || k == GLFW.GLFW_KEY_C || k == GLFW.GLFW_KEY_V) {
+            if (k == 4 || k == 6 || k == 25) {
                 var focused = getFocused();
                 if (focused != null && focused.keyPressed(input)) {
                     return true;
@@ -200,7 +200,7 @@ public class EntityOverlayHubScreen extends Screen {
             }
         }
 
-        if (input.key() == GLFW.GLFW_KEY_ESCAPE) {
+        if (input.key() == 41) {
             onClose();
             return true;
         }

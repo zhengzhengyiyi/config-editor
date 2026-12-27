@@ -1,6 +1,5 @@
 package io.github.zhengzhengyiyi;
 
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,22 +54,19 @@ public class ConfigEditorClient implements ClientModInitializer {
 	 */
 	public static KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"zhengzhengyiyi.key.open_gui",
-			InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_UNKNOWN,
+			InputConstants.UNKNOWN.getValue(),
 			KeyMapping.Category.GAMEPLAY
 	));
 
 	public static KeyMapping chatkey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"zhengzhengyiyi.key.open_chat_gui",
-			InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_UNKNOWN,
+			InputConstants.UNKNOWN.getValue(),
 			KeyMapping.Category.GAMEPLAY
 	));
 	
 	public static KeyMapping nbtDisplayKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 			"zhengzhengyiyi.key.nbtDisplay",
-			InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_UNKNOWN,
+			InputConstants.UNKNOWN.getValue(),
 			KeyMapping.Category.GAMEPLAY
 	));
 	
